@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Attendance &amp; Working Hours Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1>Employee Attendance Calculator</h1>
+          <p class="subtitle">Track In, Lunch Out, Lunch In &amp; Home Out — Manual Entry + Excel Upload</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnSampleExcel" class="btn btn-outline" title="Download sample Excel template">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Sample Excel
+        </button>
+        <button id="btnDemoData" class="btn btn-outline" title="Load sample employee records">
+          Load Demo
+        </button>
+        <button id="btnSettings" class="btn btn-outline" title="Manage employees, shift rules &amp; time format">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.84 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </button>
+        <button id="btnExportMonthly" class="btn btn-primary" title="Export full month sheet per employee with monthly total days &amp; hours">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Export Monthly Sheet
+        </button>
+        <button id="btnExportSummary" class="btn btn-outline" title="Export employee summary to Excel">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Export Summary
+        </button>
+        <button id="btnClearAll" class="btn btn-danger-ghost" title="Clear all attendance records">
+          Clear All
+        </button>
+      </div>
+    </header>
+
+    <!-- Global KPI Strip -->
+    <section class="kpi-grid" aria-label="Attendance Summary Metrics">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Employees</span>
+        <strong class="kpi-value" id="kpiEmployees">0</strong>
+        <span class="kpi-sub" id="kpiEmployeesSub">Across filtered range</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Total Working Days</span>
+        <strong class="kpi-value" id="kpiWorkingDays">0</strong>
+        <span class="kpi-sub" id="kpiWorkingDaysSub">Unique valid attendance days</span>
+      </div>
+      <div class="kpi-card accent">
+        <span class="kpi-label">Total Working Hours</span>
+        <strong class="kpi-value" id="kpiWorkingHours">0h 00m</strong>
+        <span class="kpi-sub" id="kpiWorkingHoursSub">0.00 decimal hrs</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Avg Hours / Day</span>
+        <strong class="kpi-value" id="kpiAvgHours">0h 00m</strong>
+        <span class="kpi-sub" id="kpiLunchSub">Total lunch: 0h 00m</span>
+      </div>
+    </section>
+
+    <!-- Data Entry Grid: Manual + Excel Upload -->
+    <section class="entry-grid">
+      <!-- Manual Entry Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="formHeading">Manual Attendance Entry</h2>
+            <p class="card-desc">Add or update daily punches for an employee</p>
+          </div>
+          <span class="live-pill" id="liveCalcPreview">Net: --</span>
+        </div>
+
+        <form id="manualForm" class="manual-form" autocomplete="off">
+          <input type="hidden" id="editingRecordId" value="" />
+          <div class="quick-select-row">
+            <label class="field">
+              <span>Quick Select Saved Employee</span>
+              <div class="select-with-btn">
+                <select id="selectMasterEmployee" aria-label="Select Saved Employee">
+                  <option value="">-- Select Saved Employee or Type Below --</option>
+                </select>
+                <button type="button" id="btnManageEmployeesQuick" class="btn btn-outline btn-sm" title="Add or edit saved employees in Settings">+ Manage List</button>
+              </div>
+            </label>
+          </div>
+          <div class="form-row three-col">
+            <label class="field">
+              <span>Employee ID <small>(Optional)</small></span>
+              <input type="text" id="inputEmpId" placeholder="e.g. EMP-01" />
+            </label>
+            <label class="field">
+              <span>Employee Name <strong class="req">*</strong></span>
+              <input type="text" id="inputEmpName" list="employeeSuggestions" placeholder="e.g. Rahul Sharma" required />
+              <datalist id="employeeSuggestions"></datalist>
+            </label>
+            <label class="field">
+              <span>Date <strong class="req">*</strong></span>
+              <input type="date" id="inputDate" required />
+            </label>
+          </div>
+
+          <div class="form-row four-col">
+            <div class="field">
+              <span>In Time <strong class="req">*</strong></span>
+              <div class="time12-group">
+                <input type="text" id="inputIn" placeholder="09:00" maxlength="8" required aria-label="In Time" />
+                <select id="inputInPeriod" aria-label="In Time AM or PM">
+                  <option value="AM" selected>AM</option>
+                  <option value="PM">PM</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <span>Lunch Out</span>
+              <div class="time12-group">
+                <input type="text" id="inputLunchOut" placeholder="01:00" maxlength="8" aria-label="Lunch Out Time" />
+                <select id="inputLunchOutPeriod" aria-label="Lunch Out AM or PM">
+                  <option value="AM">AM</option>
+                  <option value="PM" selected>PM</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <span>Lunch In</span>
+              <div class="time12-group">
+                <input type="text" id="inputLunchIn" placeholder="02:00" maxlength="8" aria-label="Lunch In Time" />
+                <select id="inputLunchInPeriod" aria-label="Lunch In AM or PM">
+                  <option value="AM">AM</option>
+                  <option value="PM" selected>PM</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <span>Home Out <strong class="req">*</strong></span>
+              <div class="time12-group">
+                <input type="text" id="inputHomeOut" placeholder="06:00" maxlength="8" required aria-label="Home Out Time" />
+                <select id="inputHomeOutPeriod" aria-label="Home Out AM or PM">
+                  <option value="AM">AM</option>
+                  <option value="PM" selected>PM</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <div class="form-footer-left">
+              <label class="field-inline compact-select">
+                <span>Day Type</span>
+                <select id="inputDayType" aria-label="Day Type">
+                  <option value="auto">Auto (by Hours)</option>
+                  <option value="full">Full Day (1.0)</option>
+                  <option value="half">Half Day (0.5)</option>
+                </select>
+              </label>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="chkKeepEmployee" checked />
+                <span>Keep employee &amp; next date</span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="button" id="btnCancelEdit" class="btn btn-outline hidden">Cancel Edit</button>
+              <button type="submit" id="btnSubmitEntry" class="btn btn-primary">Add Attendance</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Excel / CSV Upload Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Excel / CSV Upload</h2>
+            <p class="card-desc">Upload `.xlsx`, `.xls`, or `.csv` attendance sheet</p>
+          </div>
+          <div class="import-mode-toggle" title="Choose how uploaded data combines with existing records">
+            <label><input type="radio" name="importMode" value="merge" checked /> Merge</label>
+            <label><input type="radio" name="importMode" value="replace" /> Replace</label>
+          </div>
+        </div>
+
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload Excel or CSV file">
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden />
+          <div class="drop-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <p class="drop-title">Drag &amp; drop Excel/CSV here, or <span class="link-text">browse file</span></p>
+          <p class="drop-hint">Expected columns: Employee ID, Employee Name, Date, In, Lunch Out, Lunch In, Home Out</p>
+        </div>
+
+        <div class="upload-tips">
+          <span>Supports 24h (`09:30`), AM/PM (`9:30 AM`), and Excel time serials.</span>
+          <span id="lastUploadInfo" class="muted"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Date / Search Filter Bar -->
+    <section class="filter-bar card">
+      <div class="filter-controls">
+        <label class="field-inline">
+          <span>Search Employee</span>
+          <input type="search" id="filterSearch" placeholder="Name or ID..." />
+        </label>
+        <label class="field-inline">
+          <span>Specific User</span>
+          <select id="filterEmployee">
+            <option value="">All Employees</option>
+          </select>
+        </label>
+        <label class="field-inline">
+          <span>Month</span>
+          <input type="month" id="filterMonth" />
+        </label>
+        <label class="field-inline">
+          <span>From Date</span>
+          <input type="date" id="filterFrom" />
+        </label>
+        <label class="field-inline">
+          <span>To Date</span>
+          <input type="date" id="filterTo" />
+        </label>
+        <label class="field-inline">
+          <span>Status</span>
+          <select id="filterStatus">
+            <option value="">All Statuses</option>
+            <option value="valid">Valid Only</option>
+            <option value="incomplete">Incomplete</option>
+            <option value="invalid">Invalid Time Order</option>
+          </select>
+        </label>
+        <button id="btnResetFilters" class="btn btn-outline">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- Employee-Wise Summary Table -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Employee-Wise Total Working Days &amp; Hours</h2>
+          <p class="card-desc">Click any employee row to inspect their daily In / Lunch / Home Out logs</p>
+        </div>
+        <div class="header-right-actions">
+          <span class="badge badge-neutral" id="summaryCountBadge">0 Employees</span>
+          <button id="btnExportDetailed" class="btn btn-outline btn-sm">Export Daily Logs (.xlsx)</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="summaryTable">
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th class="num">Total Working Days</th>
+              <th class="num">Full / Half / Short</th>
+              <th class="num">Total Working Hrs</th>
+              <th class="num">Lunch Break</th>
+              <th class="num">Avg Hrs / Day</th>
+              <th class="num">Overtime</th>
+              <th>Alerts</th>
+              <th class="actions-col">Details</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTbody">
+            <tr>
+              <td colspan="9" class="empty-cell">No attendance records yet. Add manually or upload an Excel/CSV file above.</td>
+            </tr>
+          </tbody>
+          <tfoot id="summaryTfoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Detailed Daily Attendance Log -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 id="logHeading">Daily Attendance Log</h2>
+          <p class="card-desc" id="logSubheading">Showing all punched records matching current filters</p>
+        </div>
+        <span class="badge badge-neutral" id="logCountBadge">0 Records</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="logTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Employee</th>
+              <th>In</th>
+              <th>Lunch Out</th>
+              <th>Lunch In</th>
+              <th>Home Out</th>
+              <th class="num">Lunch</th>
+              <th class="num">Working Hrs</th>
+              <th class="num">Overtime</th>
+              <th>Status</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="logTbody">
+            <tr>
+              <td colspan="11" class="empty-cell">No records to display.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Excel Column Mapping Modal -->
+  <div id="mappingModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mappingTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="mappingTitle">Confirm Excel Column Mapping</h3>
+          <p class="card-desc">Verify how columns from <strong id="mappingFileName"></strong> map to attendance fields</p>
+        </div>
+        <button id="btnCloseMapping" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="mapping-sheet-row" id="sheetPickerWrap">
+          <label class="field">
+            <span>Excel Sheet</span>
+            <select id="sheetSelect"></select>
+          </label>
+          <div class="mapping-stats" id="mappingRowCount"></div>
+        </div>
+
+        <div class="mapping-grid">
+          <label class="field">
+            <span>Employee ID</span>
+            <select data-map-field="employeeId"></select>
+          </label>
+          <label class="field">
+            <span>Employee Name <strong class="req">*</strong></span>
+            <select data-map-field="employeeName"></select>
+          </label>
+          <label class="field">
+            <span>Date <strong class="req">*</strong></span>
+            <select data-map-field="date"></select>
+          </label>
+          <label class="field">
+            <span>In Time <strong class="req">*</strong></span>
+            <select data-map-field="inTime"></select>
+          </label>
+          <label class="field">
+            <span>Lunch Out</span>
+            <select data-map-field="lunchOutTime"></select>
+          </label>
+          <label class="field">
+            <span>Lunch In</span>
+            <select data-map-field="lunchInTime"></select>
+          </label>
+          <label class="field">
+            <span>Home Out <strong class="req">*</strong></span>
+            <select data-map-field="homeOutTime"></select>
+          </label>
+          <label class="field">
+            <span>Day Type <small>(Optional)</small></span>
+            <select data-map-field="dayTypeOverride"></select>
+          </label>
+        </div>
+
+        <div class="preview-block">
+          <h4>Preview (First 5 rows)</h4>
+          <div class="table-wrap">
+            <table class="data-table compact" id="mappingPreviewTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelMapping" class="btn btn-outline">Cancel</button>
+        <button id="btnConfirmImport" class="btn btn-primary">Import Records</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings / Rules & Employee Directory Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-md">
+      <div class="modal-header">
+        <div>
+          <h3 id="settingsTitle">Settings — Employees &amp; Shift Rules</h3>
+          <p class="card-desc">Save all employee names once for quick dropdown selection, plus configure shift rules</p>
+        </div>
+        <button id="btnCloseSettings" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Saved Employee Directory Section -->
+        <section class="settings-section">
+          <div class="settings-section-head">
+            <div>
+              <h4>Saved Employee Directory</h4>
+              <p class="card-desc">Employees added here appear in the Manual Entry dropdown.</p>
+            </div>
+            <button type="button" id="btnSyncDirectoryFromLogs" class="btn btn-outline btn-sm" title="Import employees already present in logs">Sync from Logs</button>
+          </div>
+
+          <div class="dir-add-row">
+            <input type="text" id="dirInputId" placeholder="ID (optional, e.g. EMP-01)" />
+            <input type="text" id="dirInputName" placeholder="Employee Name (e.g. Rahul Sharma)" />
+            <button type="button" id="btnDirAdd" class="btn btn-primary btn-sm">Add</button>
+          </div>
+
+          <details class="bulk-details">
+            <summary>Bulk add multiple employees at once</summary>
+            <div class="bulk-body">
+              <textarea id="dirBulkInput" rows="4" placeholder="Enter one employee per line:&#10;Rahul Sharma&#10;EMP-02, Priya Verma&#10;EMP-03, Amit Patel"></textarea>
+              <div class="bulk-actions">
+                <span class="muted">Format: <code>Name</code> or <code>ID, Name</code></span>
+                <button type="button" id="btnDirBulkAdd" class="btn btn-outline btn-sm">Add All Lines</button>
+              </div>
+            </div>
+          </details>
+
+          <div id="dirListWrap" class="dir-list"></div>
+        </section>
+
+        <hr class="section-divider" />
+
+        <!-- Shift & Time Rules Form -->
+        <form id="settingsForm" class="settings-rules-form">
+          <h4>Working Hours &amp; Display Rules</h4>
+          <div class="form-row two-col">
+            <label class="field">
+              <span>Standard Full Day Hours</span>
+              <input type="number" id="settingFullDay" min="1" max="24" step="0.5" value="8" required />
+            </label>
+            <label class="field">
+              <span>Minimum Half Day Hours</span>
+              <input type="number" id="settingHalfDay" min="0.5" max="12" step="0.5" value="4" required />
+            </label>
+          </div>
+          <label class="field">
+            <span>Display Time Format</span>
+            <select id="settingTimeFormat">
+              <option value="12h">12-Hour (1:00 PM)</option>
+              <option value="24h">24-Hour (13:00)</option>
+            </select>
+          </label>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="settingOvernight" />
+            <span>Support Overnight / Night Shifts (crosses midnight)</span>
+          </label>
+          <div class="modal-footer flush">
+            <button type="button" id="btnCancelSettings" class="btn btn-outline">Close</button>
+            <button type="submit" class="btn btn-primary">Save Rules</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="calculator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

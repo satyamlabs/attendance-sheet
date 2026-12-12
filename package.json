@@ -1,0 +1,21 @@
+{
+  "name": "attendance-sheet",
+  "version": "1.0.0",
+  "description": "Web-based employee attendance and working hours calculator with manual entry and Excel upload/export",
+  "main": "calculator.js",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "keywords": [
+    "attendance",
+    "timesheet",
+    "working-hours",
+    "excel"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "xlsx": "^0.18.5"
+  }
+}
